@@ -1,0 +1,13 @@
+import express from 'express';
+import cors from 'cors';
+import { dexRouter } from './modules/dex.js';
+import { nftRouter } from './modules/nft.js';
+import { walletRouter } from './modules/wallet.js';
+const app=express(); const port=Number(process.env.PORT||3000);
+app.use(cors({origin:(process.env.WEB_ORIGIN||'http://localhost:5173').split(','),credentials:false}));
+app.use(express.json({limit:'32kb'}));
+app.get('/api/health',(_req,res)=>res.json({status:'ok',service:'apz-api-gateway',version:'0.2.0',time:new Date().toISOString()}));
+app.get('/api/v1/status',(_req,res)=>res.json({platform:'APZ Chain Dashboard',modules:['dex','nft','wallet'],networkConfigured:Boolean(process.env.APZ_RPC_URL&&process.env.APZ_CHAIN_ID)}));
+app.use('/api/v1/dex',dexRouter); app.use('/api/v1/nft',nftRouter); app.use('/api/v1/wallet',walletRouter);
+app.use((_req,res)=>res.status(404).json({error:'not_found'}));
+app.listen(port,'0.0.0.0',()=>console.log(`APZ API listening on ${port}`));

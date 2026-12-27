@@ -1,0 +1,1 @@
+{"name":"@apz/wallet-service","version":"0.1.0","private":true,"scripts":{"build":"tsc --noEmit","test":"node --test","lint":"echo 'Configure ESLint'","typecheck":"tsc --noEmit"},"devDependencies":{"typescript":"^5.7.3"}}

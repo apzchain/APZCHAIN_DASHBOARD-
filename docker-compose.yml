@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: apz
+      POSTGRES_PASSWORD: apz_dev_password
+      POSTGRES_DB: apz_chain
+    ports: ["5432:5432"]
+    volumes: [apz_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apz -d apz_chain"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./backend
+    environment:
+      PORT: 3000
+      WEB_ORIGIN: http://localhost:5173
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://apz:apz_dev_password@postgres:5432/apz_chain
+      APZ_RPC_URL: ${APZ_RPC_URL:-}
+      APZ_CHAIN_ID: ${APZ_CHAIN_ID:-}
+    ports: ["3000:3000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  web:
+    build: ./frontend
+    ports: ["5173:80"]
+    depends_on: [api]
+volumes:
+  apz_pg:
